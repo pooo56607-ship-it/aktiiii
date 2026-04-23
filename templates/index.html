@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VELO 07 | УЧЕТ ЗАКАЗОВ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <style>
+        :root {
+            --violet: #9d4edd;
+            --violet-bright: #c77dff;
+            --dark-bg: #03001c;
+            --card-bg: rgba(20, 18, 41, 0.8);
+            --border: rgba(157, 78, 221, 0.3);
+            --text-main: #e0aaff;
+            --cyan: #00f2fe;
+            --gold: #ffd700;
+        }
+
+        body {
+            background: var(--dark-bg);
+            color: var(--text-main);
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 12px;
+            width: 100%;
+        }
+
+        .master-card { cursor: pointer; transition: 0.3s; }
+        .master-card:hover { transform: scale(1.05); }
+
+        .input-velo {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 10px;
+            width: 100%;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+        .input-velo:focus {
+            outline: none;
+            border-color: var(--cyan);
+        }
+
+        .btn-cyber {
+            background: transparent;
+            border: 2px solid var(--violet);
+            color: var(--violet-bright);
+            padding: 8px 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: 0.3s;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .btn-cyber:hover:not(:disabled) {
+            color: #fff;
+            background: var(--violet);
+        }
+        .btn-cyber:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-work {
+            background: rgba(157, 78, 221, 0.2);
+            border: 1px solid var(--violet);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 6px;
+            min-width: 60px;
+            cursor: pointer;
+        }
+        .btn-work:hover {
+            background: var(--violet);
+        }
+
+        .cyber-modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(3, 0, 28, 0.98);
+            z-index: 2000;
+            padding: 20px;
+            overflow-y: auto;
+            display: none;
+        }
+        .cyber-modal.active { display: block; }
+        .d-none { display: none !important; }
+        
+        .part-item {
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 8px;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-results {
+            position: absolute;
+            background: #1a1e2c;
+            border: 1px solid var(--violet);
+            border-radius: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            width: 100%;
+            z-index: 1000;
+        }
+        .search-result-item {
+            padding: 8px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .search-result-item:hover {
+            background: rgba(157, 78, 221, 0.3);
+        }
+        .search-result-add {
+            background: var(--violet);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            cursor: pointer;
+        }
+        .search-result-add:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-del {
+            color: #ff4d4d;
+            border: 1px solid #ff4d4d;
+            background: transparent;
+            padding: 2px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-del:hover {
+            background: #ff4d4d;
+            color: #fff;
+        }
+        
+        .btn-edit {
+            color: #4da6ff;
+            border: 1px solid #4da6ff;
+            background: transparent;
+            padding: 2px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-edit:hover {
+            background: #4da6ff;
+            color: #fff;
+        }
+        
+        .gold-label { color: var(--gold); }
+        
+        .work-badge {
+            background: rgba(157, 78, 221, 0.2);
+            border: 1px solid var(--violet);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .stats-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-box {
+            flex: 1;
+            min-width: 120px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        
+        .order-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--violet);
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .master-centered {
+            min-height: calc(100vh - 100px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .master-form-container {
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .cart-controls {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+        
+        .cart-controls button {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid var(--border);
+            color: #fff;
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .cart-controls button:hover {
+            background: var(--violet);
+        }
+        
+        .price-tag {
+            color: var(--gold);
+            font-weight: bold;
+        }
+        
+        .cart-summary {
+            background: rgba(0,0,0,0.3);
+            padding: 8px;
+            border-radius: 6px;
+            margin-top: 8px;
+            text-align: right;
+        }
+        
+        .master-stats {
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--cyan);
+        }
+
+        .success-message {
+            background: rgba(0,255,0,0.1);
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .date-separator {
+            color: var(--cyan);
+            font-size: 1rem;
+            margin: 15px 0 8px 0;
+            padding-bottom: 3px;
+            border-bottom: 1px solid var(--cyan);
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 280px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            padding: 5px;
+            margin: 0;
+        }
+
+        #chart {
+            width: 100% !important;
+            height: 270px !important;
+        }
+
+        .container-fluid {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .admin-auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .warning-icon {
+            color: #ff4d4d;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--violet);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .btn-loading {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ЭКРАН ВХОДА -->
+<div id="auth" class="container min-vh-100 d-flex flex-column align-items-center justify-content-center">
+    <h1 class="text-center mb-4" style="font-size: 2.5rem; text-shadow: 0 0 10px #fff;">VELO 07</h1>
+    
+    <div class="glass-card" style="max-width: 400px; width: 100%;">
+        <div id="passwordContainer">
+            <div class="mb-3">
+                <label class="mb-1 fw-bold">🔐 ПАРОЛЬ:</label>
+                <input type="password" id="passwordInput" class="input-velo" placeholder="Введите пароль" autocomplete="off" onkeypress="handleLoginKey(event)">
+            </div>
+            <button class="btn-cyber w-100 mb-2" onclick="checkPassword()">ВОЙТИ</button>
+            <div id="passwordError" class="text-danger text-center small d-none">Неверный пароль</div>
+        </div>
+        <div id="loginSuccess" class="success-message d-none">✅ ВХОД ВЫПОЛНЕН<br><small>🔓 ДОСТУП ПРЕДОСТАВЛЕН</small></div>
+    </div>
+    
+    <div id="masterSelection" class="row g-3 w-100 justify-content-center mt-3 d-none">
+        <div class="col-6 col-md-3 master-card text-center" onclick="selectMaster('НУРКАН')">
+            <div class="rounded-circle mb-1 bg-secondary d-flex align-items-center justify-content-center mx-auto" style="width:80px; height:80px; border:3px solid #9d4edd; font-size:2rem;">👨</div>
+            <div class="fw-bold">НУРКАН</div>
+        </div>
+        <div class="col-6 col-md-3 master-card text-center" onclick="selectMaster('АЗАМАТ')">
+            <div class="rounded-circle mb-1 bg-secondary d-flex align-items-center justify-content-center mx-auto" style="width:80px; height:80px; border:3px solid #9d4edd; font-size:2rem;">👨</div>
+            <div class="fw-bold">АЗАМАТ</div>
+        </div>
+        <div class="col-6 col-md-3 master-card text-center" onclick="selectMaster('НУРААЛЫ')">
+            <div class="rounded-circle mb-1 bg-secondary d-flex align-items-center justify-content-center mx-auto" style="width:80px; height:80px; border:3px solid #9d4edd; font-size:2rem;">👨</div>
+            <div class="fw-bold">НУРААЛЫ</div>
+        </div>
+        <div class="col-6 col-md-3 master-card text-center" onclick="selectMaster('АДИЛЕТ')">
+            <div class="rounded-circle mb-1 bg-secondary d-flex align-items-center justify-content-center mx-auto" style="width:80px; height:80px; border:3px solid #9d4edd; font-size:2rem;">👨</div>
+            <div class="fw-bold">АДИЛЕТ</div>
+        </div>
+    </div>
+    
+    <button class="btn-cyber mt-4" style="width:auto; padding: 8px 40px;" onclick="showAdminAuth()">ADMIN PANEL</button>
+</div>
+
+<!-- ЭКРАН ВХОДА В АДМИНКУ -->
+<div id="adminAuth" class="container-fluid d-none">
+    <div class="admin-auth-container">
+        <div class="glass-card" style="max-width: 500px; width: 100%;">
+            <div class="warning-icon">⚡</div>
+            <h2 class="text-center mb-4" style="color: var(--gold);">ЗОНА АДМИНИСТРАТОРА</h2>
+            <div class="mb-4">
+                <label class="mb-1 fw-bold">🔐 ВВЕДИТЕ ПАРОЛЬ:</label>
+                <input type="password" id="adminPasswordInput" class="input-velo" placeholder="Пароль" autocomplete="off" onkeypress="handleAdminLoginKey(event)">
+                <div id="adminPasswordError" class="text-danger text-center small d-none mt-2">Неверный пароль</div>
+            </div>
+            <button class="btn-cyber w-100 mb-4" onclick="checkAdminPassword()">ВОЙТИ</button>
+            <hr style="border-color: var(--border);">
+            <h5 class="text-center mt-3 mb-3" style="color: var(--cyan);">⚡ ЗАБЫЛИ ПАРОЛЬ? ⚡</h5>
+            <div class="mb-3">
+                <label class="mb-1 fw-bold">🔑 СЕКРЕТНОЕ СЛОВО:</label>
+                <input type="password" id="secretWordInput" class="input-velo" placeholder="Введите секретное слово" autocomplete="off">
+            </div>
+            <div class="mb-3">
+                <label class="mb-1 fw-bold">🆕 НОВЫЙ ПАРОЛЬ:</label>
+                <input type="password" id="newAdminPassword" class="input-velo" placeholder="Новый пароль" autocomplete="off">
+            </div>
+            <button class="btn-cyber w-100" onclick="changeAdminPassword()">СМЕНИТЬ ПАРОЛЬ</button>
+            <div id="changePasswordMessage" class="text-center small mt-2" style="color: var(--gold);"></div>
+            <button class="btn-cyber mt-3 w-100" style="border-color: #6c757d; color: #6c757d;" onclick="backToMain()">← НАЗАД</button>
+        </div>
+    </div>
+</div>
+
+<!-- ДАШБОРД ДЛЯ МАСТЕРОВ -->
+<div id="masterDashboard" class="container-fluid p-3 d-none">
+    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom border-secondary pb-2">
+        <h2 style="font-size: 1.2rem;">SYSTEM // <span id="currentMaster" style="color: var(--cyan);"></span></h2>
+        <div class="d-flex gap-2">
+            <button class="btn-cyber px-3" onclick="showMasterStock()">📦 СКЛАД</button>
+            <button class="btn-cyber px-3" style="border-color:#ff4d4d; color:#ff4d4d" onclick="logout()">🚪 ВЫХОД</button>
+        </div>
+    </div>
+
+    <div class="master-centered">
+        <div class="master-form-container">
+            <div class="glass-card">
+                <h5 class="mb-3 text-center">🔧 НОВЫЙ ЗАКАЗ</h5>
+                
+                <div class="mb-3">
+                    <label class="mb-1 fw-bold" style="color: var(--violet);">💰 РАБОТА:</label>
+                    <div class="d-flex flex-wrap gap-1 mb-2">
+                        <button class="btn-work" onclick="addWork(100)">100</button>
+                        <button class="btn-work" onclick="addWork(200)">200</button>
+                        <button class="btn-work" onclick="addWork(300)">300</button>
+                        <button class="btn-work" onclick="addWork(400)">400</button>
+                        <button class="btn-work" onclick="addWork(500)">500</button>
+                        <button class="btn-work" onclick="addWork(600)">600</button>
+                        <button class="btn-work" onclick="addWork(700)">700</button>
+                        <button class="btn-work" onclick="addWork(800)">800</button>
+                        <button class="btn-work" onclick="addWork(900)">900</button>
+                        <button class="btn-work" onclick="addWork(1000)">1000</button>
+                        <button class="btn btn-outline-danger btn-sm" onclick="resetWork()">Сброс</button>
+                    </div>
+                    <div class="work-badge">
+                        <div class="d-flex justify-content-between">
+                            <span>💰 ТЕКУЩАЯ РАБОТА:</span>
+                            <span class="fw-bold" id="workAmount">0 сом</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="mb-1 fw-bold" style="color: var(--gold);">🏷️ СКИДКА:</label>
+                    <input id="masterDiscount" type="number" class="input-velo" style="margin-bottom:0;" placeholder="Введите скидку" oninput="updateMasterTotals()" min="0">
+                    <small class="text-secondary">Оставьте пустым если нет скидки</small>
+                </div>
+                
+                <div class="mb-3 position-relative">
+                    <input id="masterPartSearch" class="input-velo" placeholder="🔍 Поиск по штрихкоду или названию" onkeypress="handleMasterSearchKey(event)">
+                    <div id="masterSearchResults" class="search-results d-none"></div>
+                </div>
+                
+                <div id="masterCartContainer" class="mb-3"></div>
+                
+                <div class="mb-3 p-2" style="background: rgba(0,0,0,0.3); border-radius: 8px;">
+                    <div class="detail-row"><span>💰 РАБОТА:</span><span class="fw-bold" id="masterWorkTotal">0 сом</span></div>
+                    <div class="detail-row"><span>📦 ЗАПЧАСТИ:</span><span class="fw-bold" id="masterPartsTotal">0 сом</span></div>
+                    <div class="detail-row"><span>🏷️ СКИДКА:</span><span class="fw-bold" id="masterDiscountTotal">-</span></div>
+                    <div class="detail-row" style="border-bottom: none; font-size: 1.1rem; margin-top: 8px;">
+                        <span class="gold-label">💳 ИТОГО:</span>
+                        <span class="gold-label fw-bold" id="masterTotalDisplay">0 сом</span>
+                    </div>
+                </div>
+                
+                <button class="btn-cyber" id="saveOrderBtn" onclick="saveMasterOrder()">СОХРАНИТЬ ЗАКАЗ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ДАШБОРД ДЛЯ АДМИНА -->
+<div id="adminDashboard" class="container-fluid p-3 d-none">
+    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom border-secondary pb-2">
+        <h2 style="font-size: 1.2rem;">ADMIN // <span style="color: var(--gold);">ПАНЕЛЬ УПРАВЛЕНИЯ</span></h2>
+        <div class="d-flex gap-2">
+            <button class="btn-cyber px-3" onclick="showStock()">📦 СКЛАД</button>
+            <button class="btn-cyber px-3" style="border-color:#ff4d4d; color:#ff4d4d" onclick="logout()">🚪 ВЫХОД</button>
+        </div>
+    </div>
+
+    <div class="glass-card mb-3">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span>📅 С</span>
+            <input type="date" id="startDate" class="input-velo" style="width:auto; margin:0;">
+            <span>по</span>
+            <input type="date" id="endDate" class="input-velo" style="width:auto; margin:0;">
+            <button class="btn-cyber px-4" onclick="loadStatsByDate()">ПОКАЗАТЬ</button>
+        </div>
+    </div>
+
+    <div class="glass-card mb-3">
+        <h5 class="mb-2">📈 ГРАФИК ПРИБЫЛИ</h5>
+        <div class="chart-container"><div id="chart"></div></div>
+    </div>
+
+    <div class="glass-card mb-3">
+        <div class="stats-row">
+            <div class="stat-box"><div style="color: var(--violet);">💰 РАБОТА</div><div class="h4" id="totalWork">0</div></div>
+            <div class="stat-box"><div style="color: var(--cyan);">📦 ЗАПЧАСТИ</div><div class="h4" id="totalParts">0</div></div>
+            <div class="stat-box"><div style="color: var(--gold);">💳 ИТОГО</div><div class="h4" id="totalRevenue">0</div></div>
+        </div>
+        <div class="text-center"><span class="fw-bold">📋 ВСЕГО ЗАКАЗОВ: <span id="totalOrders">0</span></span></div>
+    </div>
+
+    <div class="glass-card mb-3">
+        <h5 class="mb-2">👥 СТАТИСТИКА ПО СОТРУДНИКАМ</h5>
+        <div id="mastersStats" class="row g-2"></div>
+    </div>
+
+    <div class="glass-card p-2">
+        <h5 class="mb-2">📋 ЗАКАЗЫ ЗА ПЕРИОД</h5>
+        <div id="ordersList"></div>
+    </div>
+</div>
+
+<!-- МОДАЛКА РЕДАКТИРОВАНИЯ ЗАКАЗА -->
+<div id="editOrderModal" class="cyber-modal">
+    <div class="container glass-card mt-4">
+        <div class="d-flex justify-content-between mb-3">
+            <h2>✏️ РЕДАКТИРОВАТЬ ЗАКАЗ</h2>
+            <button class="btn btn-outline-light" onclick="closeModal('editOrderModal')">✕</button>
+        </div>
+        <input type="hidden" id="editOrderId">
+        
+        <div class="mb-3">
+            <label class="mb-1 fw-bold">💰 РАБОТА:</label>
+            <div class="d-flex flex-wrap gap-1 mb-2">
+                <button class="btn-work" onclick="addEditWork(100)">100</button>
+                <button class="btn-work" onclick="addEditWork(200)">200</button>
+                <button class="btn-work" onclick="addEditWork(300)">300</button>
+                <button class="btn-work" onclick="addEditWork(400)">400</button>
+                <button class="btn-work" onclick="addEditWork(500)">500</button>
+                <button class="btn-work" onclick="addEditWork(600)">600</button>
+                <button class="btn-work" onclick="addEditWork(700)">700</button>
+                <button class="btn-work" onclick="addEditWork(800)">800</button>
+                <button class="btn-work" onclick="addEditWork(900)">900</button>
+                <button class="btn-work" onclick="addEditWork(1000)">1000</button>
+                <button class="btn btn-outline-danger btn-sm" onclick="resetEditWork()">Сброс</button>
+            </div>
+            <div class="work-badge"><span>💰 ТЕКУЩАЯ РАБОТА:</span><span class="fw-bold" id="editWorkAmount">0 сом</span></div>
+        </div>
+        
+        <div class="mb-3">
+            <label class="mb-1 fw-bold">🏷️ СКИДКА:</label>
+            <input id="editDiscount" type="number" class="input-velo" placeholder="Введите скидку" oninput="updateEditTotals()" min="0">
+        </div>
+        
+        <div class="mb-3 position-relative">
+            <input id="editPartSearch" class="input-velo" placeholder="🔍 Поиск запчастей" onkeypress="handleEditSearchKey(event)">
+            <div id="editSearchResults" class="search-results d-none"></div>
+        </div>
+        
+        <div id="editCartContainer" class="mb-3"></div>
+        
+        <div class="mb-3 p-2" style="background: rgba(0,0,0,0.3); border-radius: 8px;">
+            <div class="detail-row"><span>💰 РАБОТА:</span><span id="editWorkTotal">0 сом</span></div>
+            <div class="detail-row"><span>📦 ЗАПЧАСТИ:</span><span id="editPartsTotal">0 сом</span></div>
+            <div class="detail-row"><span>🏷️ СКИДКА:</span><span id="editDiscountTotal">-</span></div>
+            <div class="detail-row" style="font-size: 1.1rem;"><span class="gold-label">💳 ИТОГО:</span><span class="gold-label" id="editTotalDisplay">0 сом</span></div>
+        </div>
+        
+        <div class="d-flex gap-2">
+            <button class="btn-cyber" onclick="updateOrder()">СОХРАНИТЬ</button>
+            <button class="btn-cyber" style="border-color:#ff4d4d; color:#ff4d4d" onclick="deleteOrderFromModal()">УДАЛИТЬ</button>
+            <button class="btn-cyber" style="border-color:#6c757d; color:#6c757d;" onclick="closeModal('editOrderModal')">ОТМЕНА</button>
+        </div>
+    </div>
+</div>
+
+<!-- МОДАЛКА СКЛАДА -->
+<div id="stockModal" class="cyber-modal">
+    <div class="container glass-card mt-4">
+        <div class="d-flex justify-content-between mb-3">
+            <h2 id="stockModalTitle">📦 УПРАВЛЕНИЕ СКЛАДОМ</h2>
+            <button class="btn btn-outline-light" onclick="closeModal('stockModal')">✕</button>
+        </div>
+        <div id="stockAddForm" class="row g-2 mb-3">
+            <div class="col-md-3"><input id="stBarcode" class="input-velo" placeholder="Штрихкод"></div>
+            <div class="col-md-3"><input id="stName" class="input-velo" placeholder="Название"></div>
+            <div class="col-md-2"><input id="stPrice" type="number" class="input-velo" placeholder="Цена" min="0"></div>
+            <div class="col-md-2"><input id="stQty" type="number" class="input-velo" placeholder="Кол-во" min="0"></div>
+            <div class="col-md-2"><button class="btn-cyber" onclick="addStockItem()">➕</button></div>
+        </div>
+        <div id="stockList" style="overflow-x: auto;"></div>
+    </div>
+</div>
+
+<!-- МОДАЛКА РЕДАКТИРОВАНИЯ СКЛАДА -->
+<div id="editStockModal" class="cyber-modal">
+    <div class="container glass-card mt-4">
+        <div class="d-flex justify-content-between mb-3">
+            <h2>✏️ РЕДАКТИРОВАТЬ ЗАПЧАСТЬ</h2>
+            <button class="btn btn-outline-light" onclick="closeModal('editStockModal')">✕</button>
+        </div>
+        <input type="hidden" id="editStockId">
+        <input id="editStockBarcode" class="input-velo" placeholder="Штрихкод">
+        <input id="editStockName" class="input-velo" placeholder="Название">
+        <input id="editStockPrice" type="number" class="input-velo" placeholder="Цена" min="0">
+        <input id="editStockQuantity" type="number" class="input-velo" placeholder="Количество" min="0">
+        <div class="d-flex gap-2 mt-3">
+            <button class="btn-cyber" onclick="updateStockItem()">СОХРАНИТЬ</button>
+            <button class="btn-cyber" style="border-color:#ff4d4d; color:#ff4d4d" onclick="deleteStockItem()">УДАЛИТЬ</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // VELO 07 | ИСПРАВЛЕННАЯ ВЕРСИЯ
+    // ============================================================
+
+    let master = "";
+    let masterCart = [];
+    let editCart = [];
+    let currentWorkPrice = 0;
+    let currentEditWorkPrice = 0;
+    let chart = null;
+    let stockCache = {}; // Кэш остатков запчастей
+
+    // ===== АВТОРИЗАЦИЯ =====
+    async function checkPassword() {
+        const password = document.getElementById('passwordInput').value;
+        const errorDiv = document.getElementById('passwordError');
+        const btn = event?.target;
+        
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading-spinner"></span>';
+        }
+        
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password })
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                document.getElementById('passwordContainer').style.display = 'none';
+                document.getElementById('loginSuccess').classList.remove('d-none');
+                document.getElementById('masterSelection').classList.remove('d-none');
+                document.getElementById('passwordInput').value = '';
+                errorDiv.classList.add('d-none');
+            } else {
+                errorDiv.classList.remove('d-none');
+                document.getElementById('passwordInput').value = '';
+            }
+        } catch (error) {
+            errorDiv.classList.remove('d-none');
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = 'ВОЙТИ';
+            }
+        }
+    }
+
+    function handleLoginKey(e) {
+        if (e.key === 'Enter') checkPassword();
+    }
+
+    function handleAdminLoginKey(e) {
+        if (e.key === 'Enter') checkAdminPassword();
+    }
+
+    async function logout() {
+        await fetch('/api/auth/logout', { method: 'POST' });
+        
+        document.getElementById('masterDashboard').classList.add('d-none');
+        document.getElementById('adminDashboard').classList.add('d-none');
+        document.getElementById('adminAuth').classList.add('d-none');
+        document.getElementById('auth').classList.remove('d-none');
+        document.getElementById('masterSelection').classList.remove('d-none');
+        
+        masterCart = [];
+        editCart = [];
+        currentWorkPrice = 0;
+        currentEditWorkPrice = 0;
+        
+        document.getElementById('masterDiscount').value = '';
+        document.getElementById('editDiscount').value = '';
+        document.getElementById('passwordInput').value = '';
+        document.getElementById('adminPasswordInput').value = '';
+        document.getElementById('secretWordInput').value = '';
+        document.getElementById('newAdminPassword').value = '';
+    }
+
+    function selectMaster(name) {
+        master = name;
+        document.getElementById('auth').classList.add('d-none');
+        document.getElementById('masterDashboard').classList.remove('d-none');
+        document.getElementById('currentMaster').innerText = master;
+        
+        setupMasterSearch();
+        resetWork();
+        document.getElementById('masterDiscount').value = '';
+        updateMasterTotals();
+    }
+
+    function showAdminAuth() {
+        document.getElementById('auth').classList.add('d-none');
+        document.getElementById('adminAuth').classList.remove('d-none');
+        document.getElementById('masterSelection').classList.add('d-none');
+        document.getElementById('adminPasswordInput').value = '';
+        document.getElementById('adminPasswordError').classList.add('d-none');
+    }
+
+    function backToMain() {
+        document.getElementById('adminAuth').classList.add('d-none');
+        document.getElementById('auth').classList.remove('d-none');
+        document.getElementById('masterSelection').classList.remove('d-none');
+        document.getElementById('adminPasswordInput').value = '';
+        document.getElementById('secretWordInput').value = '';
+        document.getElementById('newAdminPassword').value = '';
+        document.getElementById('adminPasswordError').classList.add('d-none');
+    }
+
+    async function checkAdminPassword() {
+        const password = document.getElementById('adminPasswordInput').value;
+        const errorDiv = document.getElementById('adminPasswordError');
+        
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password })
+            });
+            const data = await res.json();
+            
+            if (data.success && data.is_admin) {
+                document.getElementById('adminAuth').classList.add('d-none');
+                document.getElementById('adminDashboard').classList.remove('d-none');
+                
+                const today = new Date();
+                const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+                const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+                
+                document.getElementById('startDate').value = formatDate(firstDay);
+                document.getElementById('endDate').value = formatDate(lastDay);
+                
+                setupEditSearch();
+                loadStatsByDate();
+                document.getElementById('adminPasswordInput').value = '';
+                errorDiv.classList.add('d-none');
+            } else {
+                errorDiv.classList.remove('d-none');
+                document.getElementById('adminPasswordInput').value = '';
+            }
+        } catch (error) {
+            errorDiv.classList.remove('d-none');
+        }
+    }
+
+    async function changeAdminPassword() {
+        const secretWord = document.getElementById('secretWordInput').value;
+        const newPassword = document.getElementById('newAdminPassword').value;
+        const messageDiv = document.getElementById('changePasswordMessage');
+        
+        try {
+            const res = await fetch('/api/auth/change-admin-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ secret_word: secretWord, new_password: newPassword })
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                messageDiv.innerText = '✅ Пароль успешно изменен!';
+                messageDiv.style.color = '#00ff00';
+                document.getElementById('secretWordInput').value = '';
+                document.getElementById('newAdminPassword').value = '';
+                setTimeout(() => messageDiv.innerText = '', 3000);
+            } else {
+                messageDiv.innerText = '❌ ' + (data.error || 'Ошибка');
+                messageDiv.style.color = '#ff4d4d';
+            }
+        } catch (error) {
+            messageDiv.innerText = '❌ Ошибка соединения';
+            messageDiv.style.color = '#ff4d4d';
+        }
+    }
+
+    function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    // ===== РАБОТА =====
+    function addWork(amount) {
+        currentWorkPrice += amount;
+        document.getElementById('workAmount').innerText = currentWorkPrice + ' сом';
+        updateMasterTotals();
+    }
+
+    function resetWork() {
+        currentWorkPrice = 0;
+        document.getElementById('workAmount').innerText = '0 сом';
+        updateMasterTotals();
+    }
+
+    function addEditWork(amount) {
+        currentEditWorkPrice += amount;
+        document.getElementById('editWorkAmount').innerText = currentEditWorkPrice + ' сом';
+        updateEditTotals();
+    }
+
+    function resetEditWork() {
+        currentEditWorkPrice = 0;
+        document.getElementById('editWorkAmount').innerText = '0 сом';
+        updateEditTotals();
+    }
+
+    // ===== ПРОВЕРКА ОСТАТКОВ =====
+    async function checkStockAvailability(partId, requestedQty) {
+        try {
+            if (stockCache[partId] && Date.now() - stockCache[partId].timestamp < 30000) {
+                return stockCache[partId].quantity >= requestedQty;
+            }
+            
+            const res = await fetch(`/api/parts/check-stock/${partId}`);
+            const data = await res.json();
+            
+            stockCache[partId] = {
+                quantity: data.quantity,
+                timestamp: Date.now()
+            };
+            
+            return data.quantity >= requestedQty;
+        } catch (error) {
+            console.error("Ошибка проверки остатков:", error);
+            return true; // При ошибке разрешаем (сервер всё равно проверит)
+        }
+    }
+
+    // ===== ПОИСК =====
+    function setupMasterSearch() {
+        const searchInput = document.getElementById('masterPartSearch');
+        const resultsDiv = document.getElementById('masterSearchResults');
+        if (!searchInput) return;
+        
+        let searchTimeout;
+        
+        searchInput.addEventListener('input', async (e) => {
+            clearTimeout(searchTimeout);
+            const query = e.target.value.trim();
+            
+            if (query.length < 1) {
+                resultsDiv.classList.add('d-none');
+                return;
+            }
+            
+            searchTimeout = setTimeout(async () => {
+                try {
+                    const res = await fetch(`/api/parts/search?q=${encodeURIComponent(query)}`);
+                    const parts = await res.json();
+                    
+                    if (parts.length === 0) {
+                        resultsDiv.classList.add('d-none');
+                        return;
+                    }
+                    
+                    resultsDiv.innerHTML = parts.map(p => `
+                        <div class="search-result-item">
+                            <div>
+                                <div class="fw-bold">${escapeHtml(p.name)}</div>
+                                <div class="small">ШК: ${escapeHtml(p.barcode)} | В наличии: ${p.stock} шт</div>
+                                <div class="price-tag">${p.price} сом/шт</div>
+                            </div>
+                            <button class="search-result-add" data-part-id="${p.id}" data-part-name="${escapeHtml(p.name)}" data-part-price="${p.price}" data-part-stock="${p.stock}">➕</button>
+                        </div>
+                    `).join('');
+                    
+                    // Привязываем обработчики
+                    resultsDiv.querySelectorAll('.search-result-add').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const id = parseInt(btn.dataset.partId);
+                            const name = btn.dataset.partName;
+                            const price = parseFloat(btn.dataset.partPrice);
+                            const stock = parseInt(btn.dataset.partStock);
+                            addToMasterCart(id, name, price, stock);
+                        });
+                    });
+                    
+                    resultsDiv.classList.remove('d-none');
+                } catch (error) {
+                    console.error("Ошибка поиска:", error);
+                }
+            }, 300);
+        });
+        
+        document.addEventListener('click', (e) => {
+            if (!searchInput.contains(e.target) && !resultsDiv.contains(e.target)) {
+                resultsDiv.classList.add('d-none');
+            }
+        });
+    }
+
+    function setupEditSearch() {
+        const searchInput = document.getElementById('editPartSearch');
+        const resultsDiv = document.getElementById('editSearchResults');
+        if (!searchInput) return;
+        
+        let searchTimeout;
+        
+        searchInput.addEventListener('input', async (e) => {
+            clearTimeout(searchTimeout);
+            const query = e.target.value.trim();
+            
+            if (query.length < 1) {
+                resultsDiv.classList.add('d-none');
+                return;
+            }
+            
+            searchTimeout = setTimeout(async () => {
+                try {
+                    const res = await fetch(`/api/parts/search?q=${encodeURIComponent(query)}`);
+                    const parts = await res.json();
+                    
+                    if (parts.length === 0) {
+                        resultsDiv.classList.add('d-none');
+                        return;
+                    }
+                    
+                    resultsDiv.innerHTML = parts.map(p => `
+                        <div class="search-result-item">
+                            <div>
+                                <div class="fw-bold">${escapeHtml(p.name)}</div>
+                                <div class="small">ШК: ${escapeHtml(p.barcode)} | В наличии: ${p.stock} шт</div>
+                                <div class="price-tag">${p.price} сом/шт</div>
+                            </div>
+                            <button class="search-result-add" data-part-id="${p.id}" data-part-name="${escapeHtml(p.name)}" data-part-price="${p.price}">➕</button>
+                        </div>
+                    `).join('');
+                    
+                    resultsDiv.querySelectorAll('.search-result-add').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const id = parseInt(btn.dataset.partId);
+                            const name = btn.dataset.partName;
+                            const price = parseFloat(btn.dataset.partPrice);
+                            addToEditCart(id, name, price);
+                        });
+                    });
+                    
+                    resultsDiv.classList.remove('d-none');
+                } catch (error) {
+                    console.error("Ошибка поиска:", error);
+                }
+            }, 300);
+        });
+        
+        document.addEventListener('click', (e) => {
+            if (!searchInput.contains(e.target) && !resultsDiv.contains(e.target)) {
+                resultsDiv.classList.add('d-none');
+            }
+        });
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function handleMasterSearchKey(e) {
+        if (e.key === 'Enter') {
+            const firstResult = document.querySelector('#masterSearchResults .search-result-add');
+            if (firstResult) firstResult.click();
+        }
+    }
+
+    function handleEditSearchKey(e) {
+        if (e.key === 'Enter') {
+            const firstResult = document.querySelector('#editSearchResults .search-result-add');
+            if (firstResult) firstResult.click();
+        }
+    }
+
+    // ===== КОРЗИНА =====
+    async function addToMasterCart(id, name, price, availableStock) {
+        // Проверяем остатки
+        const currentQty = masterCart.find(item => item.id === id)?.quantity || 0;
+        const isAvailable = await checkStockAvailability(id, currentQty + 1);
+        
+        if (!isAvailable) {
+            alert(`❌ Недостаточно запчастей "${name}" на складе!`);
+            return;
+        }
+        
+        const existing = masterCart.find(item => item.id === id);
+        if (existing) {
+            existing.quantity++;
+        } else {
+            masterCart.push({ id, name, price, quantity: 1 });
+        }
+        
+        renderMasterCart();
+        document.getElementById('masterSearchResults').classList.add('d-none');
+        document.getElementById('masterPartSearch').value = '';
+        updateMasterTotals();
+    }
+
+    function addToEditCart(id, name, price) {
+        const existing = editCart.find(item => item.id === id);
+        if (existing) {
+            existing.quantity++;
+        } else {
+            editCart.push({ id, name, price, quantity: 1 });
+        }
+        
+        renderEditCart();
+        document.getElementById('editSearchResults').classList.add('d-none');
+        document.getElementById('editPartSearch').value = '';
+        updateEditTotals();
+    }
+
+    function renderMasterCart() {
+        const container = document.getElementById('masterCartContainer');
+        if (!container) return;
+        
+        if (masterCart.length === 0) {
+            container.innerHTML = '<div class="text-center opacity-50">Запчасти не выбраны</div>';
+            return;
+        }
+        
+        let total = 0;
+        const itemsHtml = masterCart.map((item, index) => {
+            const itemSum = item.price * item.quantity;
+            total += itemSum;
+            return `
+                <div class="part-item">
+                    <div><span class="fw-bold">${escapeHtml(item.name)}</span><br><small>${item.price} сом/шт</small></div>
+                    <div>
+                        <div class="cart-controls">
+                            <button onclick="changeMasterQuantity(${index}, -1)">−</button>
+                            <span>${item.quantity}</span>
+                            <button onclick="changeMasterQuantity(${index}, 1)">+</button>
+                            <button class="btn-del" onclick="removeFromMasterCart(${index})">✕</button>
+                        </div>
+                        <div class="text-end price-tag">=${itemSum} сом</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+        container.innerHTML = itemsHtml + `<div class="cart-summary">ВСЕГО: <span class="price-tag">${total} сом</span></div>`;
+    }
+
+    function renderEditCart() {
+        const container = document.getElementById('editCartContainer');
+        if (!container) return;
+        
+        if (editCart.length === 0) {
+            container.innerHTML = '<div class="text-center opacity-50">Запчасти не выбраны</div>';
+            return;
+        }
+        
+        let total = 0;
+        const itemsHtml = editCart.map((item, index) => {
+            const itemSum = item.price * item.quantity;
+            total += itemSum;
+            return `
+                <div class="part-item">
+                    <div><span class="fw-bold">${escapeHtml(item.name)}</span><br><small>${item.price} сом/шт</small></div>
+                    <div>
+                        <div class="cart-controls">
+                            <button onclick="changeEditQuantity(${index}, -1)">−</button>
+                            <span>${item.quantity}</span>
+                            <button onclick="changeEditQuantity(${index}, 1)">+</button>
+                            <button class="btn-del" onclick="removeFromEditCart(${index})">✕</button>
+                        </div>
+                        <div class="text-end price-tag">=${itemSum} сом</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+        container.innerHTML = itemsHtml + `<div class="cart-summary">ВСЕГО: <span class="price-tag">${total} сом</span></div>`;
+    }
+
+    async function changeMasterQuantity(index, delta) {
+        const item = masterCart[index];
+        if (!item) return;
+        
+        const newQty = item.quantity + delta;
+        
+        if (newQty <= 0) {
+            removeFromMasterCart(index);
+        } else {
+            const isAvailable = await checkStockAvailability(item.id, newQty);
+            if (!isAvailable) {
+                alert(`❌ Недостаточно запчастей "${item.name}" на складе!`);
+                return;
+            }
+            item.quantity = newQty;
+            renderMasterCart();
+            updateMasterTotals();
+        }
+    }
+
+    function changeEditQuantity(index, delta) {
+        const item = editCart[index];
+        if (!item) return;
+        
+        const newQty = item.quantity + delta;
+        if (newQty <= 0) {
+            removeFromEditCart(index);
+        } else {
+            item.quantity = newQty;
+            renderEditCart();
+            updateEditTotals();
+        }
+    }
+
+    function removeFromMasterCart(index) {
+        masterCart.splice(index, 1);
+        renderMasterCart();
+        updateMasterTotals();
+    }
+
+    function removeFromEditCart(index) {
+        editCart.splice(index, 1);
+        renderEditCart();
+        updateEditTotals();
+    }
+
+    // ===== РАСЧЕТЫ =====
+    function updateMasterTotals() {
+        const workPrice = currentWorkPrice;
+        const partsPrice = masterCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const discountInput = document.getElementById('masterDiscount')?.value;
+        const discount = discountInput === '' ? 0 : Math.max(0, parseFloat(discountInput) || 0);
+        const total = workPrice + partsPrice - discount;
+        
+        document.getElementById('masterWorkTotal').innerText = workPrice + ' сом';
+        document.getElementById('masterPartsTotal').innerText = partsPrice + ' сом';
+        document.getElementById('masterDiscountTotal').innerText = discount === 0 ? '-' : discount + ' сом';
+        document.getElementById('masterTotalDisplay').innerText = Math.max(0, total) + ' сом';
+    }
+
+    function updateEditTotals() {
+        const workPrice = currentEditWorkPrice;
+        const partsPrice = editCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const discountInput = document.getElementById('editDiscount')?.value;
+        const discount = discountInput === '' ? 0 : Math.max(0, parseFloat(discountInput) || 0);
+        const total = workPrice + partsPrice - discount;
+        
+        document.getElementById('editWorkTotal').innerText = workPrice + ' сом';
+        document.getElementById('editPartsTotal').innerText = partsPrice + ' сом';
+        document.getElementById('editDiscountTotal').innerText = discount === 0 ? '-' : discount + ' сом';
+        document.getElementById('editTotalDisplay').innerText = Math.max(0, total) + ' сом';
+    }
+
+    // ===== СОХРАНЕНИЕ ЗАКАЗА =====
+    async function saveMasterOrder() {
+        const discountInput = document.getElementById('masterDiscount')?.value;
+        const discount = discountInput === '' ? 0 : Math.max(0, parseFloat(discountInput) || 0);
+        const btn = document.getElementById('saveOrderBtn');
+        
+        if (currentWorkPrice === 0 && masterCart.length === 0) {
+            alert("⚠️ Укажите работу или добавьте запчасти");
+            return;
+        }
+        
+        const orderData = {
+            master: master,
+            work_price: currentWorkPrice,
+            discount: discount,
+            parts: masterCart.map(item => ({ id: item.id, quantity: item.quantity }))
+        };
+        
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span> СОХРАНЕНИЕ...';
+        
+        try {
+            const res = await fetch('/api/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderData)
+            });
+            
+            const result = await res.json();
+            
+            if (result.success) {
+                masterCart = [];
+                currentWorkPrice = 0;
+                document.getElementById('masterDiscount').value = '';
+                document.getElementById('workAmount').innerText = '0 сом';
+                renderMasterCart();
+                updateMasterTotals();
+                stockCache = {}; // Очищаем кэш
+                alert("✅ Заказ сохранён");
+            } else {
+                alert("❌ Ошибка: " + (result.error || "Неизвестная ошибка"));
+            }
+        } catch (error) {
+            alert("❌ Ошибка соединения с сервером");
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = 'СОХРАНИТЬ ЗАКАЗ';
+        }
+    }
+
+    // ===== СТАТИСТИКА И ГРАФИК =====
+    async function loadStatsByDate() {
+        const startDate = document.getElementById('startDate')?.value;
+        const endDate = document.getElementById('endDate')?.value;
+        
+        if (!startDate || !endDate) {
+            alert("Выберите даты");
+            return;
+        }
+        
+        try {
+            const res = await fetch('/api/stats', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ start_date: startDate, end_date: endDate })
+            });
+            
+            const data = await res.json();
+            
+            document.getElementById('totalWork').innerText = (data.summary?.total_work || 0) + ' сом';
+            document.getElementById('totalParts').innerText = (data.summary?.total_parts || 0) + ' сом';
+            document.getElementById('totalRevenue').innerText = (data.summary?.total_revenue || 0) + ' сом';
+            document.getElementById('totalOrders').innerText = data.summary?.total_orders || 0;
+            
+            // Статистика по мастерам
+            const mastersStats = document.getElementById('mastersStats');
+            if (data.masters) {
+                let html = '<div class="row">';
+                for (const [name, stats] of Object.entries(data.masters)) {
+                    html += `
+                        <div class="col-md-6 mb-2">
+                            <div class="master-stats">
+                                <div class="fw-bold">👤 ${escapeHtml(name)}</div>
+                                <div class="row small">
+                                    <div class="col-6">💰 Работа:</div><div class="col-6 text-end">${stats.work} сом</div>
+                                    <div class="col-6">📦 Запчасти:</div><div class="col-6 text-end">${stats.parts} сом</div>
+                                    <div class="col-6">💳 Итого:</div><div class="col-6 text-end price-tag">${stats.total} сом</div>
+                                    <div class="col-6">📋 Заказов:</div><div class="col-6 text-end">${stats.orders}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                html += '</div>';
+                mastersStats.innerHTML = html;
+            }
+            
+            // Отрисовка заказов
+            const ordersList = document.getElementById('ordersList');
+            if (!data.orders || data.orders.length === 0) {
+                ordersList.innerHTML = '<p class="text-center opacity-50 py-3">Заказов нет</p>';
+            } else {
+                let html = '';
+                let currentDate = '';
+                
+                data.orders.forEach(order => {
+                    const orderDate = order.date.split(' ')[0];
+                    
+                    if (orderDate !== currentDate) {
+                        if (currentDate) html += '<div class="mb-2"></div>';
+                        html += `<div class="date-separator">📅 ${orderDate}</div>`;
+                        currentDate = orderDate;
+                    }
+                    
+                    let partsHtml = '';
+                    if (order.parts?.length) {
+                        order.parts.forEach(p => {
+                            partsHtml += `<div class="small ms-3">📦 ${escapeHtml(p.name)} x${p.quantity} = ${p.price * p.quantity} сом</div>`;
+                        });
+                    }
+                    
+                    html += `
+                        <div class="order-card">
+                            <div class="d-flex justify-content-between">
+                                <span class="badge bg-secondary">${escapeHtml(order.date)}</span>
+                                <span class="fw-bold">${escapeHtml(order.master)}</span>
+                            </div>
+                            ${partsHtml}
+                            <div class="detail-row mt-2"><span>💰 РАБОТА:</span><span>${order.work_price} сом</span></div>
+                            <div class="detail-row"><span>📦 ЗАПЧАСТИ:</span><span>+${order.parts_price} сом</span></div>
+                            <div class="detail-row"><span>🏷️ СКИДКА:</span><span>-${order.discount} сом</span></div>
+                            <div class="detail-row gold-label"><span>💳 ИТОГО:</span><span>${order.total} сом</span></div>
+                            <div class="d-flex justify-content-end mt-2">
+                                <button class="btn-edit me-1" onclick="editOrder(${order.id})">✏️</button>
+                                <button class="btn-del" onclick="deleteOrderFromList(${order.id})">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                ordersList.innerHTML = html;
+            }
+            
+            // График
+            const profits = data.orders.map(o => o.profit || o.total).slice(-10);
+            renderChart(profits);
+            
+        } catch (error) {
+            console.error("Ошибка:", error);
+            alert("Ошибка загрузки данных");
+        }
+    }
+
+    function renderChart(points) {
+        const chartElement = document.querySelector("#chart");
+        if (!chartElement) return;
+        
+        const options = {
+            series: [{ name: 'Прибыль', data: points }],
+            chart: { type: 'area', height: 280, toolbar: { show: false }, background: 'transparent' },
+            stroke: { curve: 'smooth', colors: ['#d4af37'], width: 3 },
+            fill: { type: 'gradient', gradient: { opacityFrom: 0.5, opacityTo: 0 } },
+            theme: { mode: 'dark' },
+            grid: { borderColor: 'rgba(212,175,55,0.1)' },
+            xaxis: { labels: { show: true, style: { colors: '#e0aaff' } } },
+            yaxis: { labels: { style: { colors: '#e0aaff' } } }
+        };
+
+        if (chart) chart.destroy();
+        chart = new ApexCharts(chartElement, options);
+        chart.render();
+    }
+
+    // ===== РЕДАКТИРОВАНИЕ =====
+    async function editOrder(orderId) {
+        try {
+            const res = await fetch(`/api/order/${orderId}`);
+            const order = await res.json();
+            
+            document.getElementById('editOrderId').value = order.id;
+            document.getElementById('editDiscount').value = order.discount || '';
+            
+            currentEditWorkPrice = order.work_price || 0;
+            document.getElementById('editWorkAmount').innerText = currentEditWorkPrice + ' сом';
+            
+            editCart = order.parts.map(p => ({
+                id: p.id,
+                name: p.name,
+                price: p.price,
+                quantity: p.quantity
+            }));
+            
+            renderEditCart();
+            updateEditTotals();
+            
+            // Настраиваем поиск в модалке
+            setupEditSearch();
+            
+            document.getElementById('editOrderModal').classList.add('active');
+        } catch (error) {
+            alert("Ошибка загрузки заказа");
+        }
+    }
+
+    async function updateOrder() {
+        const orderId = document.getElementById('editOrderId').value;
+        const discountInput = document.getElementById('editDiscount').value;
+        const discount = discountInput === '' ? 0 : Math.max(0, parseFloat(discountInput) || 0);
+        
+        if (currentEditWorkPrice === 0 && editCart.length === 0) {
+            alert("⚠️ Укажите работу или запчасти");
+            return;
+        }
+        
+        const orderData = {
+            work_price: currentEditWorkPrice,
+            discount: discount,
+            parts: editCart.map(item => ({ id: item.id, quantity: item.quantity }))
+        };
+        
+        try {
+            const res = await fetch(`/api/order/${orderId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderData)
+            });
+            
+            const result = await res.json();
+            
+            if (result.success) {
+                alert("✅ Заказ обновлён");
+                closeModal('editOrderModal');
+                loadStatsByDate();
+                stockCache = {};
+            } else {
+                alert("❌ Ошибка: " + (result.error || "Неизвестная ошибка"));
+            }
+        } catch (error) {
+            alert("❌ Ошибка соединения с сервером");
+        }
+    }
+
+    async function deleteOrderFromList(orderId) {
+        if (!confirm("Удалить заказ?")) return;
+        
+        try {
+            const res = await fetch(`/api/order/${orderId}`, { method: 'DELETE' });
+            const result = await res.json();
+            
+            if (result.success) {
+                alert("✅ Заказ удалён");
+                loadStatsByDate();
+                stockCache = {};
+            } else {
+                alert("❌ Ошибка при удалении");
+            }
+        } catch (error) {
+            alert("❌ Ошибка соединения с сервером");
+        }
+    }
+
+    async function deleteOrderFromModal() {
+        const orderId = document.getElementById('editOrderId').value;
+        if (!confirm("Удалить заказ?")) return;
+        
+        try {
+            const res = await fetch(`/api/order/${orderId}`, { method: 'DELETE' });
+            const result = await res.json();
+            
+            if (result.success) {
+                alert("✅ Заказ удалён");
+                closeModal('editOrderModal');
+                loadStatsByDate();
+                stockCache = {};
+            } else {
+                alert("❌ Ошибка при удалении");
+            }
+        } catch (error) {
+            alert("❌ Ошибка соединения с сервером");
+        }
+    }
+
+    // ===== СКЛАД =====
+    async function showMasterStock() {
+        document.getElementById('stockModalTitle').innerText = '📦 СКЛАД (ПРОСМОТР)';
+        document.getElementById('stockModal').classList.add('active');
+        document.getElementById('stockAddForm').style.display = 'none';
+        await loadStock(false);
+    }
+
+    async function showStock() {
+        document.getElementById('stockModalTitle').innerText = '📦 УПРАВЛЕНИЕ СКЛАДОМ';
+        document.getElementById('stockModal').classList.add('active');
+        document.getElementById('stockAddForm').style.display = 'flex';
+        await loadStock(true);
+    }
+
+    async function loadStock(isAdminMode = true) {
+        try {
+            const res = await fetch('/api/stock');
+            const items = await res.json();
+            
+            let html = '<table><thead><tr><th>Штрихкод</th><th>Название</th><th>Цена</th><th>Кол-во</th>';
+            if (isAdminMode) html += '<th>Действия</th>';
+            html += '</tr></thead><tbody>';
+            
+            items.forEach(item => {
+                html += `<tr>
+                    <td>${escapeHtml(item.barcode)}</td>
+                    <td>${escapeHtml(item.name)}</td>
+                    <td class="price-tag">${item.price} сом</td>
+                    <td>${item.quantity} шт</td>
+                    ${isAdminMode ? `
+                    <td>
+                        <button class="btn-edit btn-sm" onclick="editStockItem(${item.id})">✏️</button>
+                        <button class="btn-del btn-sm" onclick="deleteStockItem(${item.id})">🗑️</button>
+                    </td>` : ''}
+                </tr>`;
+            });
+            
+            html += '</tbody></table>';
+            document.getElementById('stockList').innerHTML = html;
+        } catch (error) {
+            console.error("Ошибка загрузки склада:", error);
+        }
+    }
+
+    async function editStockItem(stockId) {
+        try {
+            const res = await fetch(`/api/stock/${stockId}`);
+            const item = await res.json();
+            
+            document.getElementById('editStockId').value = item.id;
+            document.getElementById('editStockBarcode').value = item.barcode;
+            document.getElementById('editStockName').value = item.name;
+            document.getElementById('editStockPrice').value = item.price;
+            document.getElementById('editStockQuantity').value = item.quantity;
+            
+            document.getElementById('editStockModal').classList.add('active');
+        } catch (error) {
+            alert("Ошибка загрузки");
+        }
+    }
+
+    async function updateStockItem() {
+        const stockId = document.getElementById('editStockId').value;
+        const barcode = document.getElementById('editStockBarcode').value;
+        const name = document.getElementById('editStockName').value;
+        const price = document.getElementById('editStockPrice').value;
+        const quantity = document.getElementById('editStockQuantity').value;
+        
+        if (!barcode || !name) {
+            alert("Заполните штрихкод и название");
+            return;
+        }
+        
+        try {
+            const res = await fetch(`/api/stock/${stockId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    barcode, 
+                    name, 
+                    price: Math.max(0, parseFloat(price) || 0), 
+                    quantity: Math.max(0, parseInt(quantity) || 0)
+                })
+            });
+            
+            const result = await res.json();
+            
+            if (result.success) {
+                alert("✅ Запчасть обновлена");
+                closeModal('editStockModal');
+                showStock();
+                stockCache = {};
+            } else {
+                alert("❌ Ошибка: " + (result.error || "Неизвестная ошибка"));
+            }
+        } catch (error) {
+            alert("❌ Ошибка соединения с сервером");
+        }
+    }
+
+    async function deleteStockItem(stockId) {
+        if (!confirm("Удалить запчасть?")) return;
+        
+        try {
+            const res = await fetch(`/api/stock/${stockId}`, { method: 'DELETE' });
+            const result = await res.json();
+            
+            if (result.success) {
+                alert("✅ Запчасть удалена");
+                showStock();
+                stockCache = {};
+            } else {
+                alert("❌ Ошибка: " + (result.error || "Неизвестная ошибка"));
+            }
+        } catch (error) {
+            alert("❌ Ошибка соединения с сервером");
+        }
+    }
+
+    async function addStockItem() {
+        const barcode = document.getElementById('stBarcode')?.value;
+        const name = document.getElementById('stName')?.value;
+        const price = document.getElementById('stPrice')?.value;
+        const quantity = document.getElementById('stQty')?.value;
+        
+        if (!barcode || !name) {
+            alert("Заполните штрихкод и название");
+            return;
+        }
+        
+        try {
+            const res = await fetch('/api/stock/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    barcode, 
+                    name, 
+                    price: Math.max(0, parseFloat(price) || 0), 
+                    quantity: Math.max(0, parseInt(quantity) || 0)
+                })
+            });
+            
+            const result = await res.json();
+            
+            if (result.success) {
+                alert("✅ Запчасть добавлена");
+                document.getElementById('stBarcode').value = '';
+                document.getElementById('stName').value = '';
+                document.getElementById('stPrice').value = '';
+                document.getElementById('stQty').value = '';
+                showStock();
+                stockCache = {};
+            } else {
+                alert("❌ Ошибка: " + (result.error || "Неизвестная ошибка"));
+            }
+        } catch (error) {
+            alert("❌ Ошибка соединения с сервером");
+        }
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+    }
+</script>
+</body>
+</html>
